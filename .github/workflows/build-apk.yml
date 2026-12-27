@@ -1,0 +1,33 @@
+
+name: Build VAG ABS Diagnostic APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ principal ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+
+      - name: Extract project
+        run: unzip -o VAG_ABS_Diagnostic_Starter_Android.zip -d .
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VAG-ABS-Diagnostic-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
